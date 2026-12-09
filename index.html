@@ -76,7 +76,7 @@
 
   <div id="vFormulario" class="oculto">
     <div class="tarjeta">
-      <h1>Firma de documento</h1>
+      <h1 id="tituloDoc">Firma de documento</h1>
       <p class="sub">Revise el documento, escriba sus datos y firme con el dedo en el recuadro.</p>
       <span class="chip" id="chipDoc"></span>
     </div>
@@ -184,13 +184,25 @@
       if (d.error === 'sin_doc') { $('errTitulo').textContent = 'Enlace incompleto'; $('errTexto').textContent = 'El enlace no indica qué documento firmar. Solicite a Grupo Soltek S.A.S. el enlace correcto.'; ver('vError'); return; }
         if (d.error === 'no_existe') { $('errTexto').textContent = 'No encontramos el documento ' + d.id + '. Solicite a Grupo Soltek S.A.S. un enlace nuevo.'; ver('vError'); return; }
         if (d.firmado) { $('yaTexto').textContent = 'Firmado por ' + d.firmado.nombre + ' el ' + d.firmado.fecha + '. Código de verificación:'; $('yaCodigo').textContent = d.firmado.codigo; ver('vYaFirmado'); return; }
+        var tipo = tipoDoc(d.id);
+        if (tipo) { $('tituloDoc').textContent = tipo; }
         $('chipDoc').textContent = 'Documento ' + d.id;
-        Array.prototype.forEach.call(document.querySelectorAll('.docNombre'), function (el) { el.textContent = d.id; });
+        Array.prototype.forEach.call(document.querySelectorAll('.docNombre'), function (el) { el.textContent = (tipo ? tipo + ' ' : '') + d.id; });
         var cont = $('paginas');
         (d.paginas || []).forEach(function (src, i) { var im = document.createElement('img'); im.className = 'pagina'; im.alt = 'Página ' + (i + 1); im.src = src; cont.appendChild(im); });
         ver('vFormulario'); ajustar();
       })
       .catch(function () { $('errTitulo').textContent = 'No se pudo cargar'; $('errTexto').textContent = 'Revise su conexión a internet e intente de nuevo.'; ver('vError'); });
+  }
+  // Nombre legible según el prefijo del código del documento
+  var TIPOS = [
+    ['GST-SST-FT-016', 'Citación a evaluación médica ocupacional'],
+    ['GST-SST', 'Documento del Sistema de Gestión de SST'],
+    ['GS-DS', 'Documento soporte de pago']
+  ];
+  function tipoDoc(id) {
+    for (var i = 0; i < TIPOS.length; i++) { if (id.indexOf(TIPOS[i][0]) === 0) return TIPOS[i][1]; }
+    return '';
   }
   cargar();
 </script>
